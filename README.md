@@ -90,6 +90,10 @@ Every cursor you see on screen stands for a real step. Nothing is drawn that the
 
 Captions, colour grading, music and sound effects, 9:16 reframing, B-roll, and changing anything afterwards with one click or by asking Claude. [Join the waitlist](https://easyaihenry.github.io/edith-lite/?source=readme).
 
+## Feedback and ideas
+
+Something went wrong, or you want something added? [Tell us here](https://docs.google.com/forms/d/e/1FAIpQLSc6_lyPbn2wdg3OAjFOLWwE6lWTj7NBO5eCTVzUlwRCR3BvLA/viewform). Read and vote on what others asked for on the [Ideas board](https://github.com/EasyAIHenry/edith-lite/discussions/categories/ideas). It helps decide what goes into Edith next.
+
 ## Privacy and safety
 
 - Your video and voice never leave your computer, and no one keeps your projects for you: they are in your own folder.
