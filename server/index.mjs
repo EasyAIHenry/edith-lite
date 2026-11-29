@@ -24,18 +24,24 @@ export async function serve({ files, opts, newFolder, OUT_ROOT }) {
     j.id = crypto.randomBytes(6).toString("hex"); j.uploaded = uploaded; return j;
   };
   const pending = new Map();                                // upload folders waiting for "start"
+  let presetJob = null, COOKIE = "edith";                   // the cookie is named per port, so another local app can't read or plant it
+  const oops = (e) => { console.error("Edith Lite:", e?.message || e); return "Something went wrong there. The details are in the terminal window."; };
 
-  const server = http.createServer(async (req, res) => {
-    const url = new URL(req.url, "http://x");
+  const server = http.createServer((req, res) => handle(req, res).catch((e) => { oops(e); try { if (!res.headersSent) res.writeHead(400); res.end(); } catch {} }));
+  server.requestTimeout = 0;                                 // a big clip can take longer than Node's 5-minute default to copy in
+  process.on("unhandledRejection", (e) => oops(e));
+
+  async function handle(req, res) {
+    let url; try { url = new URL(req.url, "http://x"); } catch { res.writeHead(400); return res.end(); }
     const send = (code, body, type = "application/json") => { res.writeHead(code, { "content-type": type, "cache-control": "no-store", "x-content-type-options": "nosniff" }); res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
     // a page from another site that points at 127.0.0.1 (DNS rebinding) carries its own host name: refuse it
     const host = String(req.headers.host || "");
     if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host)) return send(403, { error: "Not allowed" });
-    const cookieKey = /(?:^|;\s*)edith=([\w-]+)/.exec(req.headers.cookie || "")?.[1];
+    const cookieKey = [...String(req.headers.cookie || "").matchAll(/(?:^|;\s*)([\w-]+)=([\w-]+)/g)].some(([, n, v]) => n === COOKIE && v === key) ? key : null;
 
     // the window itself
     if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
-      if (url.searchParams.get("k") === key) { res.writeHead(302, { "set-cookie": `edith=${key}; Path=/; HttpOnly; SameSite=Strict`, location: "/" }); return res.end(); }
+      if (url.searchParams.get("k") === key) { res.writeHead(302, { "set-cookie": `${COOKIE}=${key}; Path=/; HttpOnly; SameSite=Strict`, location: "/" }); return res.end(); }
       if (cookieKey !== key) return send(403, "Open Edith Lite from the link in your terminal.", "text/plain");
     }
     if (req.method === "GET" && !url.pathname.startsWith("/api/")) {
@@ -45,7 +51,10 @@ export async function serve({ files, opts, newFolder, OUT_ROOT }) {
     }
     // everything under /api needs the key
     if (cookieKey !== key) return send(403, { error: "Not allowed" });
-    if (req.method !== "GET" && req.headers.origin && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.origin)) return send(403, { error: "Not allowed" });
+    if (req.method !== "GET") {                              // only this window may start or change anything
+      if (req.headers.origin && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.origin)) return send(403, { error: "Not allowed" });
+      const site = req.headers["sec-fetch-site"]; if (site && !["same-origin", "none"].includes(site)) return send(403, { error: "Not allowed" });
+    }
 
     try {
       if (req.method === "GET" && url.pathname === "/api/hello") { // dev only (README recordings): moments of the raw take the preview may show, e.g. to skip a gesture. Not for users.
@@ -54,18 +63,19 @@ export async function serve({ files, opts, newFolder, OUT_ROOT }) {
       }
       if (req.method === "POST" && url.pathname === "/api/start-preset") {
         if (!preset) return send(400, { error: "No clip was given on the command line." });
-        const j = start(makeJob(preset, path.parse(preset[0]).name));
-        return send(200, { id: j.id });
+        if (!presetJob) presetJob = start(makeJob(preset, path.parse(preset[0]).name));   // a reload shows the same edit, it never starts a second one
+        return send(200, { id: presetJob.id });
       }
       if (req.method === "POST" && url.pathname === "/api/upload") {
         // one clip per request, streamed to disk. ?batch= groups several clips into one edit.
-        const name = safeName(url.searchParams.get("name"), "clip.mp4");
+        const raw = String(url.searchParams.get("name") || "clip.mp4"), ext = path.extname(raw).toLowerCase().slice(0, 6);
+        const name = safeName(path.basename(raw, path.extname(raw)), "clip").slice(0, 80) + ext;
         if (!VIDEO.test(name)) return send(400, { error: "That does not look like a video file." });
         let batch = url.searchParams.get("batch");
         if (!batch || !pending.has(batch)) { batch = crypto.randomBytes(6).toString("hex"); const dir = newFolder(path.parse(name).name); pending.set(batch, { dir, files: [], name: path.parse(name).name }); }
         const b = pending.get(batch), into = path.join(b.dir, "work", "clips");
         fs.mkdirSync(into, { recursive: true });
-        const file = path.join(into, name);
+        const file = path.join(into, `${b.files.length + 1} ${name}`);   // two clips with the same name never overwrite each other
         await new Promise((ok, bad) => { const w = fs.createWriteStream(file); req.pipe(w); w.on("finish", ok); w.on("error", bad); req.on("error", bad); });
         b.files.push(file);
         return send(200, { batch });
@@ -102,14 +112,15 @@ export async function serve({ files, opts, newFolder, OUT_ROOT }) {
         return send(200, { ok: true });
       }
       return send(404, { error: "Not found" });
-    } catch (e) { return send(500, { error: e.message }); }
-  });
+    } catch (e) { return send(500, { error: oops(e) }); }
+  }
 
   let port = opts.port;
   await new Promise((resolve, reject) => {
     const tryListen = () => { server.once("error", (e) => { if (e.code === "EADDRINUSE" && port < opts.port + 20) { port++; tryListen(); } else reject(e); }); server.listen(port, "127.0.0.1", resolve); };
     tryListen();
   });
+  COOKIE = `edith_${port}`;
   const link = `http://127.0.0.1:${port}/?k=${key}`;
   console.log(`\n  Edith Lite is running on this computer only.\n  Open: ${link}\n  Your edits are saved in: ${OUT_ROOT}\n  Press Ctrl+C to stop.\n`);
   if (opts.open) {

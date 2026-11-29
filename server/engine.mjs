@@ -6,7 +6,7 @@ import { EventEmitter } from "node:events";
 import * as A from "./analysis.mjs";
 import { hear } from "./listen.mjs";
 import { transcribe } from "./whisper.mjs";
-import { probe, outputFps, outputSize, readVoice, poster, makeProxy, measureLoudness, renderCut, inspectExport, encoders, FFMPEG } from "./media.mjs";
+import { CAN_TONEMAP, probe, outputFps, outputSize, readVoice, poster, makeProxy, measureLoudness, renderCut, inspectExport, encoders, FFMPEG } from "./media.mjs";
 import { findLook, lookFilter } from "./look.mjs";
 import { run, writeJson, safeName } from "./util.mjs";
 
@@ -32,7 +32,7 @@ export class Job extends EventEmitter {
     fs.mkdirSync(path.join(dir, "work"), { recursive: true });
   }
   /** Every event is kept, so a window that opens late (or reloads) can catch up from the start. */
-  send(type, data = {}) { const ev = { type, at: Date.now(), ...data }; this.log.push(ev); this.emit("event", ev); }
+  send(type, data = {}) { const ev = { type, at: Date.now(), n: this.log.length, ...data }; this.log.push(ev); this.emit("event", ev); }
   step(id, status, detail = "") { const st = this.steps.find((x) => x.id === id); st.status = status; st.detail = detail; this.send("step", { id, status, detail, label: st.label }); }
   track = (c) => { this.children.add(c); c.on("close", () => this.children.delete(c)); };
   stop() { for (const c of this.children) { try { c.kill("SIGKILL"); } catch {} } }
@@ -63,7 +63,9 @@ export class Job extends EventEmitter {
       const info = await probe(file).catch((e) => ({ ok: false, reason: e.message }));
       if (!info.ok) { this.send("skipped", { name: path.basename(file), reason: info.reason }); continue; }
       const src = { path: file, name: path.basename(file), ...info };
-      if (this.colour) src.look = await findLook(file, info.duration, { onChild: this.track }).catch(() => null);
+      // HDR footage is not "flat log" even though it can measure that way before tone mapping, so it is never colour-fixed
+      if (this.colour && !info.hdr) src.look = await findLook(file, info.duration, { onChild: this.track }).catch(() => null);
+      if (info.hdr && !CAN_TONEMAP) this.send("skipped", { name: src.name, reason: "This is HDR video. On this computer it is exported without HDR conversion, so colours may look washed out." , kept: true });
       src.colour = lookFilter(src.look);
       good.push(src);
     }
@@ -77,7 +79,7 @@ export class Job extends EventEmitter {
     this.size = outputSize(good[0].width, good[0].height);
     const k = 640 / Math.max(this.size.W, this.size.H), ev = (x) => Math.max(2, Math.round((x * k) / 2) * 2);
     this.previewSize = { W: ev(this.size.W), H: ev(this.size.H) };
-    await poster(good[0].path, Math.min(good[0].duration / 2, 3), this.w("poster.jpg"), this.previewSize.W, good[0].colour).catch(() => null);
+    await poster(good[0].path, Math.min(good[0].duration / 2, 3), this.w("poster.jpg"), this.previewSize.W, good[0].colour, good[0]).catch(() => null);
     this.send("loaded", {
       clips: good.map((s) => ({ name: s.name, duration: s.duration, offset: s.offset / fpsNum, flat: !!s.colour })),
       total: this.total, width: this.size.W, height: this.size.H, fps: fpsNum, poster: "poster.jpg",
@@ -148,14 +150,14 @@ export class Job extends EventEmitter {
     const out = [];
     for (const seg of this.edit.segments) for (const s of this.sources) {
       const a = Math.max(seg.f0, s.offset), b = Math.min(seg.f1, s.offset + s.frames);
-      if (b - a >= 1) out.push({ path: s.path, hasAudio: s.hasAudio, local0: a - s.offset, local1: b - s.offset, zoom: seg.zoom, colour: s.colour });
+      if (b - a >= 1) out.push({ path: s.path, hasAudio: s.hasAudio, local0: a - s.offset, local1: b - s.offset, zoom: seg.zoom, colour: s.colour, hdr: s.hdr, sar: s.sar });
     }
     return out;
   }
 
   // ---------------------------------------------------------------- 5 + 6. render, then check it
   async export() {
-    if (!this.edit.segments.length) throw new Error("Nothing was left to keep after the cuts.");
+    if (!this.edit.segments.length || this.edit.duration < 2) throw new Error("Almost nothing was left after the cuts, so nothing was exported. Try --careful.");
     this.step("export", "active", "Setting the voice level");
     const segments = this.renderSegments();
     if (segments.length > 1500) throw new Error("This clip has more cuts than one export can handle. Try --pace natural.");

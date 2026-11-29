@@ -18,6 +18,12 @@ export async function ffmpegMajor() {
 
 const STANDARD = [[24000, 1001], [24, 1], [25, 1], [30000, 1001], [30, 1], [50, 1], [60000, 1001], [60, 1]];
 const ratio = (s) => { const [a, b] = String(s || "0/1").split("/").map(Number); return b ? a / b : 0; };
+const sarOf = (v) => { const r = ratio(v.sample_aspect_ratio && v.sample_aspect_ratio !== "0:1" ? v.sample_aspect_ratio.replace(":", "/") : "1/1"); return r > 0.2 && r < 5 ? r : 1; };
+export const CAN_TONEMAP = process.platform === "darwin";      // Apple's own HDR to SDR conversion (scale_vt), Mac only
+/** Input flags for one source: HDR clips are decoded on the Mac's video chip so it can tone-map them. */
+const hwIn = (s) => (s.hdr && CAN_TONEMAP ? ["-hwaccel", "videotoolbox", "-hwaccel_output_format", "videotoolbox_vld"] : []);
+/** First filters for one source: tone-map HDR to normal video, square the pixels. */
+const prep = (s) => [s.hdr && CAN_TONEMAP ? "scale_vt=color_matrix=bt709:color_primaries=bt709:color_transfer=bt709,hwdownload,format=p010le" : "", s.sar && Math.abs(s.sar - 1) > 0.01 ? "scale=trunc(iw*sar/2)*2:ih,setsar=1" : ""].filter(Boolean).map((f) => f + ",").join("");
 
 /** What is this file? Display size (rotation applied), frame rate, audio. */
 export async function probe(file) {
@@ -36,8 +42,12 @@ export async function probe(file) {
   for (const s of STANDARD) if (Math.abs(s[0] / s[1] - srcFps) < Math.abs(best[0] / best[1] - srcFps)) best = s;
   const duration = Number(v.duration) || Number(j.format?.duration) || 0;
   return {
-    ok: true, duration, width: turned ? v.height : v.width, height: turned ? v.width : v.height, rotation: rot,
+    ok: true, duration, rotation: rot,
+    // the shape it is shown at: non-square pixels (some cameras) are stretched back out
+    width: Math.round((turned ? v.height : v.width) * (turned ? 1 : sarOf(v))), height: Math.round((turned ? v.width : v.height) * (turned ? sarOf(v) : 1)),
     srcFps, fpsStd: best, vcodec: v.codec_name, pixFmt: v.pix_fmt, hasAudio: audio.length > 0,
+    hdr: ["arib-std-b67", "smpte2084"].includes(v.color_transfer),            // iPhone HDR (HLG) or PQ: needs tone mapping to look right
+    sar: ratio(v.sample_aspect_ratio && v.sample_aspect_ratio !== "0:1" ? v.sample_aspect_ratio.replace(":", "/") : "1/1") || 1,
     created: j.format?.tags?.creation_time || v.tags?.creation_time || null, size: Number(j.format?.size) || 0,
   };
 }
@@ -72,8 +82,8 @@ function progressReader(totalSec, onProgress) {
 }
 
 /** One still from the middle of the first clip, for the preview before the light copy is ready. */
-export async function poster(file, at, out, W = 540, colour = "") {
-  await run(FFMPEG, ["-nostdin", "-v", "error", "-y", "-ss", String(Math.max(0, at)), ...LOCAL, "-i", file, "-frames:v", "1", "-vf", `scale=${W}:-2${colour ? `,format=yuv420p10le,${colour}` : ""},format=yuvj420p`, "-q:v", "4", out]);
+export async function poster(file, at, out, W = 540, colour = "", src = {}) {
+  await run(FFMPEG, ["-nostdin", "-v", "error", "-y", ...hwIn(src), "-ss", String(Math.max(0, at)), ...LOCAL, "-i", file, "-frames:v", "1", "-vf", `${prep(src)}scale=${W}:-2${colour ? `,format=yuv420p10le,${colour}` : ""},format=yuvj420p`, "-q:v", "4", out]);
   return out;
 }
 
@@ -82,9 +92,9 @@ export async function makeProxy({ sources, fps, out, size, onProgress, onChild }
   const F = "15", total = sources.reduce((n, s) => n + s.frames, 0) / (fps[0] / fps[1]), fpsNum = fps[0] / fps[1];
   const build = (hw) => {
     const args = ["-nostdin", "-v", "error", "-progress", "pipe:1", "-y"];
-    for (const s of sources) { if (hw) args.push("-hwaccel", "videotoolbox"); args.push(...LOCAL, "-i", s.path); }
+    for (const s of sources) { if (s.hdr && CAN_TONEMAP) args.push(...hwIn(s)); else if (hw) args.push("-hwaccel", "videotoolbox"); args.push(...LOCAL, "-i", s.path); }
     // light on purpose (15 fps, small): it only has to keep the window moving, and it is made while speech-to-text runs
-    const parts = sources.map((s, i) => `[${i}:v:0]fps=${F},tpad=stop_mode=clone:stop=4,trim=end=${(s.frames / fpsNum).toFixed(3)},setpts=PTS-STARTPTS,${scaled(s, size.W, size.H, true)},format=yuv420p[v${i}]`);
+    const parts = sources.map((s, i) => `[${i}:v:0]${prep(s)}fps=${F},tpad=stop_mode=clone:stop=4,trim=end=${(s.frames / fpsNum).toFixed(3)},setpts=PTS-STARTPTS,${scaled(s, size.W, size.H, true)},format=yuv420p[v${i}]`);
     const cat = sources.map((_, i) => `[v${i}]`).join("") + `concat=n=${sources.length}:v=1:a=0[v]`;
     args.push("-filter_complex", parts.join(";") + ";" + cat, "-map", "[v]", "-an");
     if (hw) args.push("-c:v", "h264_videotoolbox", "-b:v", "900k"); else args.push("-c:v", "libx264", "-preset", "ultrafast", "-crf", "30");
@@ -103,14 +113,14 @@ function segmentInputs(segments, fpsNum, audioOnly = false) {
   const args = [];
   for (const s of segments) {
     const a = s.local0 / fpsNum, d = (s.local1 - s.local0) / fpsNum;
-    args.push("-ss", a.toFixed(6), "-t", (d + 0.25).toFixed(6), ...LOCAL, ...(audioOnly ? ["-vn"] : []), "-i", s.path);
+    args.push(...(audioOnly ? [] : hwIn(s)), "-ss", a.toFixed(6), "-t", (d + 0.25).toFixed(6), ...LOCAL, ...(audioOnly ? ["-vn"] : []), "-i", s.path);
   }
   return args;
 }
 function audioChain(segments, fpsNum) {
   return segments.map((s, i) => {
     const d = (s.local1 - s.local0) / fpsNum, fade = Math.min(0.008, d / 4);
-    const src = s.hasAudio ? `[${i}:a:0]aresample=48000,aformat=channel_layouts=stereo` : `anullsrc=r=48000:cl=stereo`;
+    const src = s.hasAudio ? `[${i}:a:0]aresample=48000:async=1:first_pts=0,aformat=channel_layouts=stereo` : `anullsrc=r=48000:cl=stereo`;
     return `${src},apad,atrim=end=${d.toFixed(6)},asetpts=PTS-STARTPTS,afade=t=in:d=${fade.toFixed(4)},afade=t=out:st=${(d - fade).toFixed(4)}:d=${fade.toFixed(4)}[a${i}]`;
   });
 }
@@ -147,7 +157,7 @@ export async function renderCut({ segments, fps, out, size, loud, target = -14, 
   const video = segments.map((s, i) => {
     const n = s.local1 - s.local0, z = s.zoom || 1;
     const punch = z > 1.001 ? `,crop=iw/${z}:ih/${z}:(iw-iw/${z})/2:(ih-ih/${z})*0.38` : "";
-    return `[${i}:v:0]fps=${F},tpad=stop_mode=clone:stop=4,trim=end_frame=${n},setpts=PTS-STARTPTS${punch},${scaled(s, W, H)},format=yuv420p[v${i}]`;
+    return `[${i}:v:0]${prep(s)}fps=${F},tpad=stop_mode=clone:stop=4,trim=end_frame=${n},setpts=PTS-STARTPTS${punch},${scaled(s, W, H)},format=yuv420p[v${i}]`;
   });
   const loudnorm = loud && loud.i != null && loud.i > -70
     ? `loudnorm=I=${target}:TP=-1.5:LRA=11:measured_I=${loud.i}:measured_TP=${loud.tp}:measured_LRA=${loud.lra}:measured_thresh=${loud.thresh}:offset=${loud.offset ?? 0}:linear=true`

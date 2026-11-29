@@ -6,7 +6,7 @@
   "bin": { "edith-lite": "cli.mjs" },
   "scripts": { "start": "node cli.mjs", "test": "node --test test/" },
   "engines": { "node": ">=22" },
-  "license": "MIT",
+  "license": "FSL-1.1-MIT",
   "author": "Henry Chua (Zero Context)",
   "repository": "github:EasyAIHenry/edith-lite"
 }

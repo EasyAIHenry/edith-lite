@@ -221,10 +221,14 @@
   let chain = Promise.resolve();
   const queue = (fn) => { chain = chain.then(fn).catch((e) => console.error(e)); return chain; };
 
+  let seen = -1;
   function listenTo(id) {
     S.job = id;
+    try { history.replaceState(null, "", `#job=${id}`); } catch {}          // a reload picks the same edit back up
     const es = new EventSource(`/api/job/${id}/events`);
-    es.onmessage = (m) => { const e = JSON.parse(m.data); handle(e); if (e.type === "done" || e.type === "error") es.close(); };
+    // after a dropped connection the server sends everything again: play each event once
+    es.onmessage = (m) => { const e = JSON.parse(m.data); if (e.n != null) { if (e.n <= seen) return; seen = e.n; } handle(e); if (e.type === "done" || e.type === "error") es.close(); };
+    es.onerror = () => { if (es.readyState === EventSource.CLOSED && S.phase !== "done") fail("Lost the connection to Edith Lite. Is its terminal window still open?"); };
   }
 
   function handle(e) {
@@ -271,7 +275,7 @@
     if (e.type === "check") return check(e);
     if (e.type === "done") return done(e);
     if (e.type === "error") return fail(e.message);
-    if (e.type === "skipped") return note(`${e.name} was skipped: ${e.reason}`);
+    if (e.type === "skipped") return note(e.kept ? `${e.name}: ${e.reason}` : `${e.name} was skipped: ${e.reason}`);
   }
 
   // while whisper listens it reports how far it has got; the watch cursor rides that point on the voice track
@@ -398,7 +402,7 @@
     else if (b.dataset.v === "after") { showAfter(); $("badge").textContent = "AFTER"; $("badge").classList.add("after"); }
   });
   $("reveal").addEventListener("click", () => fetch(`/api/job/${S.job}/reveal`, { method: "POST" }));
-  $("again").addEventListener("click", () => location.reload());
+  $("again").addEventListener("click", () => { location.hash = "new"; location.reload(); });
 
   // ---------------------------------------------------------------- the waitlist
   const W = CFG.waitlist || {};
@@ -433,7 +437,9 @@
   setPhase("drop"); idle();
   fetch("/api/hello").then((r) => r.json()).then(async (h) => {
     S.demoSafe = h.demoSafe || null;
-    if (!h.preset) return;
+    const resume = /^#job=([0-9a-f]{12})$/.exec(location.hash);
+    if (resume) { setPhase("load"); showWork(); return listenTo(resume[1]); }
+    if (!h.preset || location.hash === "#new") return;
     setPhase("load"); showWork();
     const r = await fetch("/api/start-preset", { method: "POST" }).then((x) => x.json());
     if (r.error) return fail(r.error);

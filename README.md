@@ -83,6 +83,7 @@ Every cursor you see on screen stands for a real step. Nothing is drawn that the
 - It cuts by the words it hears. When you say a line again in quite different words, it can't always tell which take is better, so a repeat can stay in. The finished video is checked for lines said twice, and the check tells you when one is left. Run it with `--careful` if it cut something you wanted.
 - When a take stops halfway (you restart but never finish the new read), it keeps the first read.
 - English speech only, one speaker. Music under your voice makes pauses look like sound, so fewer of them get cut.
+- iPhone HDR clips are converted to normal video with Apple's own tone mapping on a Mac. So far that is tested on a test clip, not yet on real iPhone HDR footage. On Windows, HDR clips are exported without conversion and can look washed out.
 - The full Edith fixes these with a connected Claude that reads the transcript and decides.
 
 ## What it does not do (the full Edith does)
@@ -111,4 +112,6 @@ node cli.mjs        # run from the folder
 
 The cutting rules are in [server/analysis.mjs](server/analysis.mjs), the steps in [server/engine.mjs](server/engine.mjs), the window in [app/](app/).
 
-Made by Henry Chua ([@henrychua](https://www.instagram.com/henrychua/)), Zero Context. MIT licence.
+Made by Henry Chua ([@henrychua](https://www.instagram.com/henrychua/)), Zero Context.
+
+**Licence:** [FSL-1.1-MIT](LICENSE.md). Free to use, change and share, including at work. You can't sell it or use it to build a competing product. Each version becomes MIT two years after its release.
