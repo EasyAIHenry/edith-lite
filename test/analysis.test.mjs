@@ -170,3 +170,15 @@ test("Lite: two different stretches that open alike are both kept", () => {
   A.restartCuts(atoms, words);
   assert.ok(!atoms[3].auto);
 });
+
+test("Lite: a leftover line from an abandoned read, said again soon after, is cut", () => {
+  const { atoms, words } = say(["It works through Apple mirroring on your Mac.", "Sorry, one more time.", "Guys, Claude can now control your phone.", "It works through Apple iPhone mirroring on your Mac."], [3, 3, 0.5]);
+  A.restartCuts(atoms, words);
+  assert.deepEqual(cutIds(atoms), [0, 1]);
+});
+
+test("Lite: in a clean take, a line repeated later after a long pause is kept", () => {
+  const { atoms, words } = say(["This app edits your talking videos.", "It cuts the pauses and the retakes.", "In short, it edits talking videos for you in one click."], [3, 3]);
+  A.restartCuts(atoms, words);
+  assert.deepEqual(cutIds(atoms), []);
+});

@@ -614,7 +614,8 @@ export function restartCuts(atoms, words, { cover = 0.45, length = 0.6 } = {}) {
       cur.atoms.push(i); toks[i].filter(weighty).forEach((t) => cur.heavy.add(t)); prev = i;
     } }
   const share = (A, B) => { const a = [...A]; return a.length ? a.filter((t) => [...B].some((y) => sameWord(t, y))).length / a.length : 0; };
-  const opening = (x) => { const s = new Set(); for (let k = x; k < Math.min(L.length, x + 2); k++) L[k].heavy.forEach((t) => s.add(t)); return s; };
+  // how a stretch opens: its first line (and the next one too when the first is only a word or two)
+  const opening = (x) => { const s = new Set(L[x].heavy); if (s.size < 3 && L[x + 1]) L[x + 1].heavy.forEach((t) => s.add(t)); return s; };
   let s = 0;
   for (let j = 1; j < L.length; j++) {
     if (L[j].gap < 1.5 || L[j].heavy.size < 2 || L[s].heavy.size < 2) continue;
@@ -628,6 +629,28 @@ export function restartCuts(atoms, words, { cover = 0.45, length = 0.6 } = {}) {
       s = j;
     }
   }
+
+  // A leftover: a short stretch still kept, cut off from everything around it (by cuts or long pauses), whose points are
+  // said again in a later kept line. It is what remains of an abandoned read, and it would play out of order.
+  const K = []; { let cur = null, prev = -1;
+    for (let i = 0; i < N; i++) {
+      if (!live(i)) continue;
+      const near = prev >= 0 && atoms[i].t0 - atoms[prev].t1 < 1.5 && atoms.slice(prev + 1, i).every((a) => !a.auto || ["um", "breath"].includes(a.auto.kind));
+      if (!near) { cur = { atoms: [], heavy: new Set(), t0: atoms[i].t0 }; K.push(cur); }
+      cur.atoms.push(i); toks[i].filter(weighty).forEach((t) => cur.heavy.add(t)); cur.t1 = atoms[i].t1; prev = i;
+    } }
+  K.forEach((k, n) => {
+    if (n === K.length - 1 || k.heavy.size < 3 || k.t1 - k.t0 > 12) return;
+    const takeCut = (i) => i >= 0 && i < N && atoms[i].auto && ["retake", "repeat", "false start"].includes(atoms[i].auto.kind);
+    let b = k.atoms[0] - 1; while (b >= 0 && !toks[b].length) b--;
+    let f = k.atoms.at(-1) + 1; while (f < N && !toks[f].length) f++;
+    if (!takeCut(b) && !takeCut(f)) return;                 // only next to another retake: a clean take with a long pause is never touched
+    const later = new Set(); for (let m = n + 1; m < K.length && K[m].t0 - k.t1 < 120; m++) K[m].heavy.forEach((t) => later.add(t));
+    if (share(k.heavy, later) >= 0.6) {
+      const when = fmt(K[n + 1].t0);
+      for (const i of k.atoms) { atoms[i].auto = { kind: "repeat", why: `a leftover from an earlier read, said again after ${when}` }; atoms[i].flag = null; cut++; }
+    }
+  });
   return cut;
 }
 
