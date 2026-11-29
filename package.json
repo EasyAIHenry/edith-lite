@@ -1,0 +1,12 @@
+{
+  "name": "edith-lite",
+  "version": "0.1.0",
+  "description": "Cuts the dead air, long pauses and retakes out of your talking videos. Free, offline, on your own computer.",
+  "type": "module",
+  "bin": { "edith-lite": "cli.mjs" },
+  "scripts": { "start": "node cli.mjs", "test": "node --test test/" },
+  "engines": { "node": ">=22" },
+  "license": "MIT",
+  "author": "Henry Chua (Zero Context)",
+  "repository": "github:EasyAIHenry/edith-lite"
+}

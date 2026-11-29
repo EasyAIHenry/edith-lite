@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edith Lite</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="is-drop">
+  <header class="top">
+    <div class="brand"><img src="icon.svg" alt=""><b>Edith</b><span>Lite</span></div>
+    <ol class="steps" id="steps"></ol>
+    <div class="local"><i></i>Runs on this computer. Nothing is uploaded.</div>
+  </header>
+
+  <main class="stage">
+    <section class="preview" id="previewBox">
+      <div class="frame" id="frame">
+        <img id="poster" alt="">
+        <video id="video" muted playsinline loop preload="auto"></video>
+        <div class="scan" id="scanLine"></div>
+        <div class="badge" id="badge">RAW</div>
+        <div class="ab" id="ab" hidden><button data-v="after" class="on">After</button><button data-v="before">Before</button><button id="sound" title="Sound">🔇</button></div>
+      </div>
+      <div class="counter" id="counter"><b id="cRaw">0:00</b><span>raw</span><em>→</em><b id="cEdit">0:00</b><span>edited</span></div>
+    </section>
+
+    <section class="side">
+      <div class="drop" id="drop">
+        <div class="drop-in">
+          <div class="drop-icon">▶</div>
+          <h1>Drop your talking clip here</h1>
+          <p>One take or a few. Edith Lite cuts the dead air and the long pauses, finds the lines you said twice and keeps your last clean take. Then it puts it all back together.</p>
+          <label class="btn"><input type="file" id="pick" accept="video/*,.mov,.mp4,.m4v,.mkv" multiple hidden>Choose a clip</label>
+          <small>MP4 or MOV, any length up to 2 hours. English speech.</small>
+        </div>
+      </div>
+      <div class="panel" id="panel" hidden>
+        <div class="panel-head"><b>Transcript</b><span id="model"></span></div>
+        <div class="lines" id="lines"></div>
+        <div class="checks" id="checks" hidden></div>
+      </div>
+      <div class="result" id="result" hidden>
+        <h2>Done. <span id="rSaved"></span> of dead air and retakes gone.</h2>
+        <div class="stats" id="rStats"></div>
+        <div class="row"><button class="btn" id="reveal">Show the video</button><button class="btn ghost" id="again">Edit another clip</button></div>
+        <p class="where" id="rWhere"></p>
+      </div>
+      <div class="waitlist" id="waitlist" hidden>
+        <div class="wl-glow"></div>
+        <p class="eyebrow">Edith Lite did the boring part.</p>
+        <h2>The full Edith edits the rest.</h2>
+        <ul class="perks">
+          <li><b>Captions</b> word by word, in your style</li>
+          <li><b>Colour</b>, music and sound effects</li>
+          <li><b>9:16 reframe</b> and B-roll from your notes</li>
+          <li><b>Change anything after</b> with one click, or by asking Claude</li>
+        </ul>
+        <form id="wlForm">
+          <input type="email" id="wlEmail" placeholder="Your email" required autocomplete="email">
+          <input type="text" id="wlHandle" placeholder="Instagram or TikTok @ (optional)" autocomplete="off">
+          <button class="btn big" type="submit" id="wlBtn">Join the Edith waitlist</button>
+          <small>Early access goes to the waitlist first, in the order you joined. No spam, one email when it is ready.</small>
+        </form>
+        <div class="wl-done" id="wlDone" hidden><h3>You're on the list.</h3><p>Follow <a id="igLink" target="_blank" rel="noopener">@henrychua</a> for launch day and the build videos.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="timeline" id="tlBox">
+    <canvas id="tl"></canvas>
+  </footer>
+
+  <div class="error" id="error" hidden></div>
+  <canvas id="swarm" class="swarm"></canvas>
+  <script src="config.js"></script>
+  <script src="swarm.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

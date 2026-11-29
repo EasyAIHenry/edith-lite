@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edith Lite</title>
+<meta name="description" content="Drop in your talking clip, get back the clean take. Free, offline, on your own computer.">
+<meta property="og:title" content="Edith Lite: your talking clip, cleaned up in one click">
+<meta property="og:description" content="Cuts dead air, long pauses and retakes. Free and offline. Join the Edith waitlist for the full app.">
+<meta property="og:image" content="https://easyaihenry.github.io/edith-lite/img/before-after.jpg">
+<link rel="icon" href="img/icon.svg">
+<style>
+:root { --bg: #0b0c0e; --panel: #121417; --line: #24272c; --txt: #d7d9dd; --dim: #8a8f98; --lime: #c6f432; --ui: "Inter", "SF Pro Text", -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--txt); font: 16px/1.55 var(--ui); }
+a { color: var(--lime); }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+header { display: flex; align-items: center; gap: 8px; padding: 18px 0; font-size: 17px; }
+header img { width: 26px; height: 26px; } header span { background: var(--lime); color: var(--bg); font-weight: 800; font-size: 11px; padding: 1px 6px; border-radius: 6px; }
+.hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 36px; align-items: center; padding: 20px 0 40px; }
+h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.05; margin: 0 0 14px; color: #fff; letter-spacing: -0.02em; }
+h1 em { font-style: normal; color: var(--lime); }
+.lead { color: #b5bac2; font-size: 18px; margin: 0 0 22px; }
+.gif { width: 100%; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,.5); display: block; }
+.card { background: linear-gradient(160deg, #161a12, #101214 60%); border: 1px solid #3a4a1a; border-radius: 16px; padding: 20px; }
+.card h2 { margin: 0 0 4px; font-size: 20px; color: #fff; }
+.card p { margin: 0 0 14px; color: var(--dim); font-size: 14px; }
+form { display: grid; gap: 8px; }
+input { background: #0c0e10; border: 1px solid #333a42; color: #fff; padding: 12px; border-radius: 10px; font: inherit; outline: none; width: 100%; }
+input:focus { border-color: var(--lime); box-shadow: 0 0 0 3px rgba(198,244,50,.15); }
+button { border: 0; cursor: pointer; background: var(--lime); color: var(--bg); font: 800 16px var(--ui); padding: 13px; border-radius: 10px; }
+button:disabled { opacity: .6; }
+.done { display: none; } .done h3 { color: var(--lime); margin: 4px 0; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 10px 0 40px; }
+.step { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.step b { display: block; color: #fff; margin-bottom: 4px; } .step span { color: var(--dim); font-size: 14px; }
+.n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: var(--lime); color: var(--bg); font-weight: 800; font-size: 13px; margin-bottom: 8px; }
+pre { background: #07080a; border: 1px solid var(--line); border-radius: 10px; padding: 12px; overflow-x: auto; font: 13px/1.5 "SF Mono", Menlo, monospace; color: #e7ffb0; margin: 8px 0 0; white-space: pre-wrap; word-break: break-all; }
+.ba { padding: 0 0 40px; } .ba img { width: 100%; border-radius: 14px; border: 1px solid var(--line); display: block; }
+.ba p { color: var(--dim); font-size: 14px; }
+footer { border-top: 1px solid var(--line); padding: 20px 0 40px; color: var(--dim); font-size: 14px; }
+@media (max-width: 820px) { .hero { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="img/icon.svg" alt=""><b>Edith</b><span>Lite</span></header>
+
+  <section class="hero">
+    <div>
+      <h1>Drop in your talking clip. Get back <em>the clean take.</em></h1>
+      <p class="lead">Edith Lite cuts the dead air and long pauses, finds every line you said twice and keeps your last clean take. Free, offline, on your own computer.</p>
+      <div class="card" id="join">
+        <h2>Join the Edith waitlist</h2>
+        <p>The full Edith also does captions, colour, music, 9:16 and B-roll. Early access goes out in the order you join.</p>
+        <form id="f">
+          <input type="email" id="email" placeholder="Your email" required autocomplete="email">
+          <input type="text" id="handle" placeholder="Instagram or TikTok @ (optional)" autocomplete="off">
+          <button id="b" type="submit">Join the waitlist</button>
+        </form>
+        <div class="done" id="done"><h3>You're on the list.</h3><p>Follow <a href="https://www.instagram.com/henrychua/" target="_blank" rel="noopener">@henrychua</a> for launch day. Meanwhile, Edith Lite is free below.</p></div>
+      </div>
+    </div>
+    <img class="gif" src="img/edith-lite.gif" alt="Edith Lite cutting a real 10-minute take down to 50 seconds, with labelled cursors working on the timeline">
+  </section>
+
+  <section class="ba">
+    <img src="img/before-after.jpg" alt="Before: 10 minutes 44 seconds of raw takes. After: 50 seconds, one clean read.">
+    <p>A real take: 10:44 of talking (false starts, "one more time", a restart from the top) became a 0:50 clean read in about 2 minutes, without leaving the computer.</p>
+  </section>
+
+  <section class="steps">
+    <div class="step"><div class="n">1</div><b>Install (Mac)</b><span>Paste into Terminal. It asks before installing anything big.</span><pre>curl -fsSL https://raw.githubusercontent.com/EasyAIHenry/edith-lite/main/install.sh | bash</pre></div>
+    <div class="step"><div class="n">2</div><b>Drop your clip in</b><span>One take or a few. MP4 or MOV, English speech. Nothing is uploaded.</span></div>
+    <div class="step"><div class="n">3</div><b>Watch it edit</b><span>Each cursor is a real step: gaps found, retakes struck, gaps closed, checked. Your clean video is saved in Movies.</span></div>
+  </section>
+
+  <footer>
+    Made by Henry Chua (<a href="https://www.instagram.com/henrychua/">@henrychua</a>), Zero Context. Code and Windows installer (beta): <a href="https://github.com/EasyAIHenry/edith-lite">github.com/EasyAIHenry/edith-lite</a>. MIT licence.
+  </footer>
+</div>
+<script>
+(() => {
+  const FORM = "https://docs.google.com/forms/d/e/1FAIpQLSfjbL47r8-aNt3GLTELhuMyBl7Fw3q9Ko5FNyOjWScoePjAOg/formResponse";
+  const source = (new URLSearchParams(location.search).get("source") || "page").replace(/[^\w-]/g, "").slice(0, 30);
+  const done = () => { document.getElementById("f").style.display = "none"; document.getElementById("done").style.display = "block"; };
+  try { if (localStorage.getItem("edith-joined") === "1") done(); } catch {}
+  document.getElementById("f").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("email").value.trim(), handle = document.getElementById("handle").value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
+    const b = document.getElementById("b"); b.disabled = true; b.textContent = "Adding you…";
+    const body = new URLSearchParams({ "entry.1086029411": email, "entry.1923906631": handle, "entry.1007333672": source });
+    try { await fetch(FORM, { method: "POST", mode: "no-cors", body }); done(); try { localStorage.setItem("edith-joined", "1"); } catch {} }
+    catch { b.disabled = false; b.textContent = "Try again"; }
+  });
+})();
+</script>
+</body>
+</html>
