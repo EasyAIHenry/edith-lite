@@ -43,15 +43,15 @@ irm https://raw.githubusercontent.com/EasyAIHenry/edith-lite/main/install.ps1 | 
 edith-lite
 ```
 
-Your browser opens on a local page. Drop one clip or a few takes in. You can also hand it the files straight away:
+Your browser opens on a local page. The first time, you make a free account: your email, your Instagram or TikTok @ if you like, and the folder where your projects are saved. The account stays on your computer, and making it adds you to the Edith waitlist. Then drop one clip or a few takes in. You can also hand it the files straight away:
 
 ```bash
 edith-lite take1.mp4 take2.mov
 ```
 
-The finished video is saved to `~/Movies/Edith Lite/` (Windows: `Videos\Edith Lite`), named `<your clip> (Edith Lite).mp4`. Your original files are never changed.
+The finished video is saved in your projects folder (`~/Movies/Edith Lite/` unless you chose another, Windows: `Videos\Edith Lite`), one folder per edit, named `<your clip> (Edith Lite).mp4`. Your original files are never changed.
 
-No window, just the terminal:
+No window, just the terminal (it asks for the free account in the terminal the first time):
 
 ```bash
 edith-lite --headless my-take.mp4
@@ -92,7 +92,8 @@ Captions, colour grading, music and sound effects, 9:16 reframing, B-roll, and c
 
 ## Privacy and safety
 
-- Your video and voice never leave your computer. The only thing sent anywhere is your email, and only if you tick the box and send the waitlist form at the end. It goes to a Google Form run by Zero Context (Singapore), used only to tell you about Edith edit, with an unsubscribe link in every email.
+- Your video and voice never leave your computer, and no one keeps your projects for you: they are in your own folder.
+- Your free account is a small file on your computer (`~/.edith-lite/account.json`). When you make it, your email and the @ you typed are sent once to the Edith waitlist, a Google Form run by Zero Context (Singapore), used only to tell you about Edith edit. Every email has an unsubscribe link. Nothing else is ever sent.
 - The local page only opens from the link in your terminal (it carries a one-time key), so other websites can't use it.
 - No npm packages. The app is plain Node.js plus ffmpeg and whisper.cpp.
 

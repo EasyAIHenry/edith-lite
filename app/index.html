@@ -27,13 +27,29 @@
     </section>
 
     <section class="side">
-      <div class="drop" id="drop">
+      <div class="signup" id="signup" hidden>
+        <div class="wl-glow"></div>
+        <p class="eyebrow">Free, on your own computer</p>
+        <h1>Make your free Edith Lite account</h1>
+        <p class="lead">Your account and your projects stay on this computer. Nothing is uploaded, and no one else keeps your videos.</p>
+        <form id="suForm">
+          <input type="email" id="suEmail" placeholder="Your email" required autocomplete="email">
+          <input type="text" id="suHandle" placeholder="Instagram or TikTok @ (optional)" autocomplete="off">
+          <div class="folder"><div><span>Projects are saved in</span><b id="suFolder">…</b></div><button type="button" class="btn ghost" id="suPick">Change</button></div>
+          <label class="tick"><input type="checkbox" id="suConsent" required> Yes, email me when Edith edit is ready</label>
+          <button class="btn big" type="submit" id="suBtn">Create my free account</button>
+          <small>Creating the account adds you to the Edith waitlist. Zero Context (Singapore) uses your email only to tell you about Edith edit. Every email has an unsubscribe link.</small>
+          <div class="su-err" id="suErr" hidden></div>
+        </form>
+      </div>
+      <div class="drop" id="drop" hidden>
         <div class="drop-in">
           <div class="drop-icon">▶</div>
           <h1>Drop your talking clip here</h1>
           <p>One take or a few. Edith Lite cuts the dead air and the long pauses, finds the lines you said twice and keeps your last clean take. Then it puts it all back together.</p>
           <label class="btn"><input type="file" id="pick" accept="video/*,.mov,.mp4,.m4v,.mkv" multiple hidden>Choose a clip</label>
           <small>MP4 or MOV, any length up to 2 hours. English speech.</small>
+          <small class="saved-in" id="savedIn"></small>
         </div>
       </div>
       <div class="panel" id="panel" hidden>

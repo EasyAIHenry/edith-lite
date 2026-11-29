@@ -173,16 +173,20 @@
 
   // ---------------------------------------------------------------- the drop screen: cursors wait around the drop box
   async function idle() {
-    await sleep(300);
+    await sleep(500);
     if (S.phase !== "drop") return;
-    const r = $("drop").getBoundingClientRect();
-    const spots = [[AG.watch, 0.12, 0.18], [AG.bad, 0.86, 0.3], [AG.asm, 0.18, 0.82], [AG.verify, 0.8, 0.86]];
+    const box = () => (!$("signup").hidden ? $("signup") : $("drop"));          // the sign-up card on first run, else the drop box
+    const r = box().getBoundingClientRect();
+    // on the sign-up card they keep to the edges, clear of the fields and the small print
+    const spots = !$("signup").hidden ? [[AG.watch, 0.03, 0.06], [AG.bad, 0.86, 0.12], [AG.asm, 0.86, 0.55], [AG.verify, 0.03, 0.93]]
+      : [[AG.watch, 0.12, 0.18], [AG.bad, 0.86, 0.3], [AG.asm, 0.18, 0.82], [AG.verify, 0.8, 0.86]];
     for (const [a, fx, fy] of spots) { sw.place(a, r.left + r.width * fx, r.top + r.height * fy + 80); sw.move(a, r.left + r.width * fx, r.top + r.height * fy, 900); }
     while (S.phase === "drop") {
       await sleep(2600);
       if (S.phase !== "drop") break;
-      const [a, fx, fy] = spots[Math.floor(Math.random() * spots.length)], r2 = $("drop").getBoundingClientRect();
-      await sw.move(a, r2.left + r2.width * (fx + (Math.random() - 0.5) * 0.16), r2.top + r2.height * (fy + (Math.random() - 0.5) * 0.16), 900);
+      const [a, fx, fy] = spots[Math.floor(Math.random() * spots.length)], r2 = box().getBoundingClientRect();
+      const j = !$("signup").hidden ? 0.05 : 0.16;
+      await sw.move(a, r2.left + r2.width * (fx + (Math.random() - 0.5) * j), r2.top + r2.height * (fy + (Math.random() - 0.5) * j), 900);
     }
   }
 
@@ -391,6 +395,7 @@
     $("rWhere").textContent = e.file;
     $("panel").hidden = true; $("result").hidden = false;
     await sleep(1400);
+    if (S.account) { $("wlForm").hidden = true; $("wlDone").hidden = false; $("wlDone").querySelector("h3").textContent = `You're on the Edith waitlist as ${S.account.email}.`; }
     $("waitlist").hidden = false;
   }
   function showAfter() { video.style.filter = ""; setSrc(resultUrl, 0, "result"); S.view = "after"; }
@@ -434,9 +439,34 @@
   function note(msg) { const el = document.createElement("div"); el.className = "ln"; el.innerHTML = `<span class="t">✓</span><span class="x"></span>`; el.querySelector(".x").textContent = msg; $("lines").appendChild(el); }
 
   // ---------------------------------------------------------------- start
+  // ---------------------------------------------------------------- the free account (first run)
+  function showSignup(folder) {
+    $("drop").hidden = true; $("signup").hidden = false; $("suFolder").textContent = folder; S.suFolder = folder;
+    setTimeout(() => $("suEmail").focus(), 50);
+  }
+  $("suPick").addEventListener("click", async () => {
+    const r = await fetch("/api/pick-folder", { method: "POST" }).then((x) => x.json()).catch(() => ({}));
+    if (r.folder) { S.suFolder = r.folder; $("suFolder").textContent = r.folder; }
+  });
+  $("suForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const email = $("suEmail").value.trim(), err = $("suErr");
+    if (!$("suConsent").checked) { err.textContent = "Tick the box to create your free account."; err.hidden = false; return; }
+    $("suBtn").disabled = true; $("suBtn").textContent = "Creating your account…"; err.hidden = true;
+    const r = await fetch("/api/account", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, handle: $("suHandle").value.trim(), folder: S.suFolder, consent: true }) }).then((x) => x.json()).catch(() => ({ error: "Couldn't reach Edith Lite. Is its terminal window still open?" }));
+    $("suBtn").disabled = false; $("suBtn").textContent = "Create my free account";
+    if (r.error) { err.textContent = r.error; err.hidden = false; return; }
+    S.account = r; $("savedIn").textContent = `Saved in ${r.folder}`;
+    $("signup").hidden = true; $("drop").hidden = false;
+    if (S.preset) { setPhase("load"); showWork(); const s = await fetch("/api/start-preset", { method: "POST" }).then((x) => x.json()); if (s.error) return fail(s.error); listenTo(s.id); }
+  });
+
   setPhase("drop"); idle();
   fetch("/api/hello").then((r) => r.json()).then(async (h) => {
-    S.demoSafe = h.demoSafe || null;
+    S.demoSafe = h.demoSafe || null; S.account = h.account; S.preset = h.preset;
+    $("savedIn").textContent = `Saved in ${h.out}`;
+    if (!h.account) return showSignup(h.out);
+    $("drop").hidden = false;
     const resume = /^#job=([0-9a-f]{12})$/.exec(location.hash);
     if (resume) { setPhase("load"); showWork(); return listenTo(resume[1]); }
     if (!h.preset || location.hash === "#new") return;

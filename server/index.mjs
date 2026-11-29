@@ -7,13 +7,14 @@ import crypto from "node:crypto";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { Job } from "./engine.mjs";
-import { safeName, inside, WIN } from "./util.mjs";
+import { safeName, inside, WIN, run } from "./util.mjs";
+import { getAccount, createAccount, setFolder, projectsFolder } from "./account.mjs";
 
 const APP = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "app");
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".mov": "video/quicktime", ".m4v": "video/mp4", ".webm": "video/webm", ".json": "application/json", ".woff2": "font/woff2" };
 const VIDEO = /\.(mp4|mov|m4v|mkv|webm|avi|mts)$/i;
 
-export async function serve({ files, opts, newFolder, OUT_ROOT }) {
+export async function serve({ files, opts, newFolder, outRoot }) {
   const key = crypto.randomBytes(18).toString("base64url");
   const jobs = new Map();
   const preset = files.length ? files : null;              // clips named on the command line: the only paths the window may ask for
@@ -59,8 +60,24 @@ export async function serve({ files, opts, newFolder, OUT_ROOT }) {
     try {
       if (req.method === "GET" && url.pathname === "/api/hello") { // dev only (README recordings): moments of the raw take the preview may show, e.g. to skip a gesture. Not for users.
         let demoSafe = null; try { if (process.env.EDITH_DEMO_SAFE) demoSafe = JSON.parse(fs.readFileSync(process.env.EDITH_DEMO_SAFE, "utf8")); } catch {}
-        return send(200, { preset: preset ? preset.map((f) => path.basename(f)) : null, out: OUT_ROOT, platform: process.platform, demoSafe });
+        const a = getAccount();
+        return send(200, { preset: preset ? preset.map((f) => path.basename(f)) : null, out: outRoot(), platform: process.platform, demoSafe,
+          account: a ? { email: a.email, handle: a.handle, folder: a.folder, joined: a.joined } : null });
       }
+      if (req.method === "POST" && url.pathname === "/api/account") {
+        const body = await readBody(req, 4096);
+        const a = await createAccount({ email: body.email, handle: body.handle, folder: body.folder, consent: body.consent === true }, "edith-lite").catch((e) => ({ error: e.message }));
+        if (a.error) return send(400, { error: a.error });
+        return send(200, { email: a.email, folder: a.folder, joined: a.joined });
+      }
+      if (req.method === "POST" && url.pathname === "/api/pick-folder") {
+        const folder = await pickFolder(getAccount()?.folder || projectsFolder());
+        if (!folder) return send(200, { folder: null });
+        if (getAccount()) setFolder(folder);
+        return send(200, { folder });
+      }
+      // every edit needs the free account first
+      if (req.method === "POST" && ["/api/start-preset", "/api/upload", "/api/start"].includes(url.pathname) && !getAccount()) return send(403, { error: "Create your free account first." });
       if (req.method === "POST" && url.pathname === "/api/start-preset") {
         if (!preset) return send(400, { error: "No clip was given on the command line." });
         if (!presetJob) presetJob = start(makeJob(preset, path.parse(preset[0]).name));   // a reload shows the same edit, it never starts a second one
@@ -122,13 +139,36 @@ export async function serve({ files, opts, newFolder, OUT_ROOT }) {
   });
   COOKIE = `edith_${port}`;
   const link = `http://127.0.0.1:${port}/?k=${key}`;
-  console.log(`\n  Edith Lite is running on this computer only.\n  Open: ${link}\n  Your edits are saved in: ${OUT_ROOT}\n  Press Ctrl+C to stop.\n`);
+  console.log(`\n  Edith Lite is running on this computer only.\n  Open: ${link}\n  Your edits are saved in: ${outRoot()}\n  Press Ctrl+C to stop.\n`);
   if (opts.open) {
     const [cmd, args] = process.platform === "darwin" ? ["open", [link]] : WIN ? ["cmd", ["/c", "start", "", link]] : ["xdg-open", [link]];
     spawn(cmd, args, { stdio: "ignore", detached: true }).unref();
   }
   const quit = () => { for (const j of jobs.values()) j.stop(); process.exit(0); };
   process.on("SIGINT", quit); process.on("SIGTERM", quit);
+}
+
+/** A small JSON request body (refuses anything bigger than `max` bytes). */
+function readBody(req, max) {
+  return new Promise((ok) => { let n = 0; const parts = []; req.on("data", (d) => { n += d.length; if (n <= max) parts.push(d); }); req.on("end", () => { try { ok(n <= max ? JSON.parse(Buffer.concat(parts).toString() || "{}") : {}); } catch { ok({}); } }); req.on("error", () => ok({})); });
+}
+
+/** The computer's own "choose a folder" window. Returns the chosen path, or null if cancelled. */
+async function pickFolder(start) {
+  if (!fs.existsSync(start)) start = process.env.HOME || process.env.USERPROFILE || "/";
+  try {
+    if (process.platform === "darwin") {
+      const script = `POSIX path of (choose folder with prompt "Where should Edith Lite save your projects?" default location (POSIX file ${JSON.stringify(start)}))`;
+      const { stdout } = await run("osascript", ["-e", script], { allowFail: true });
+      const p = stdout.toString().trim(); return p ? p.replace(/\/$/, "") : null;
+    }
+    if (WIN) {
+      const ps = "Add-Type -AssemblyName System.Windows.Forms; $d = New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description = 'Where should Edith Lite save your projects?'; if ($d.ShowDialog() -eq 'OK') { $d.SelectedPath }";
+      const { stdout } = await run("powershell", ["-NoProfile", "-Command", ps], { allowFail: true });
+      return stdout.toString().trim() || null;
+    }
+  } catch {}
+  return null;
 }
 
 /** Send a file with Range support, so the video player can seek. */
