@@ -114,4 +114,6 @@ The cutting rules are in [server/analysis.mjs](server/analysis.mjs), the steps i
 
 Made by Henry Chua ([@henrychua](https://www.instagram.com/henrychua/)), Zero Context.
 
-**Licence:** [FSL-1.1-MIT](LICENSE.md). Free to use, change and share, including at work. You can't sell it or use it to build a competing product. Each version becomes MIT two years after its release.
+**Licence:** [FSL-1.1-MIT](LICENSE.md). Free to use, change and share, including at work. You can't sell it or use it to build a competing product. Each version becomes MIT two years after its release. (Changed from MIT on 30 Nov 2026. Copies taken before that keep MIT.)
+
+**Contributions:** outside code is not accepted for now. Issues and ideas are welcome.
