@@ -10,20 +10,20 @@ It's the free, cut-down version of **Edith**, the app I use to edit my reels. [J
 
 ## What it did to a real take
 
-I recorded a 30-second reel script in two files. It took me 10 minutes 44 seconds of talking: false starts, "one more time", a full restart from the top, and long pauses while I checked my notes. I dropped both files in.
+I filmed a short reel script in two files. It took me 10 minutes 43 seconds of talking: false starts, "one more time", a full restart from the top, and long pauses while I checked my notes. I dropped both files in.
 
 | | Raw | After Edith Lite |
 |---|---|---|
-| Length | 10:44 | 0:50 |
-| Pauses longer than 0.3 s | lots | none (longest 0.26 s) |
-| Lines said twice | most of them | none |
-| Time it took | | 2 min 16 s on a Mac mini (M4), offline |
+| Length | 10:43 | 0:49 |
+| Pauses over 0.3 s | 132 (45 of them over 2 s) | none (longest 0.26 s) |
+| Lines spoken | 113 | 10, the last clean read of each |
+| Time it took | | 2 min 16 s on a Mac mini (M6), offline |
 
 ![Before and after](docs/img/before-after.jpg)
 
 ## Install
 
-**Mac** (Apple silicon or Intel, macOS 13 or newer). Paste this into Terminal:
+**Mac** (Apple silicon or Intel). Paste this into Terminal:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/EasyAIHenry/edith-lite/main/install.sh | bash

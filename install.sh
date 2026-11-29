@@ -59,6 +59,7 @@ mkdir -p "$HOME_DIR/models"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 if [[ -n "${EDITH_SOURCE:-}" ]]; then cp -R "$EDITH_SOURCE"/. "$tmp/src"
 else curl -fsSL "https://github.com/$REPO/archive/refs/heads/$BRANCH.tar.gz" -o "$tmp/app.tgz"; mkdir "$tmp/src"; tar -xzf "$tmp/app.tgz" -C "$tmp/src" --strip-components 1; fi
+[[ -n "$HOME_DIR" && "$HOME_DIR" != "/" && "$HOME_DIR" != "$HOME" ]] || die "Odd install folder: $HOME_DIR"
 rm -rf "$HOME_DIR/app"; mv "$tmp/src" "$HOME_DIR/app"
 
 # 4. the speech model, checked against the fingerprint published on huggingface.co

@@ -131,7 +131,10 @@
   video.addEventListener("error", () => { if (src.kind === "clip") { clipFail = true; src = { kind: null, i: -1 }; video.classList.remove("ready"); } });
   /** the raw-take second the preview is on now (null if it is not showing the raw take) */
   function rawNow() { if (src.kind === "proxy") return video.currentTime; if (src.kind === "clip") return (S.clips[src.i]?.offset || 0) + video.currentTime; return null; }
+  const inSafe = (t, list) => !list || list.some(([a, b]) => t >= a && t < b - 0.2);
+  const nextSafe = (t, list) => { if (!list || inSafe(t, list)) return t; const r = list.find(([a]) => a > t) || list[0]; return r[0] + 0.05; };
   function showRaw(t) {
+    t = nextSafe(t, S.demoSafe?.raw);
     if (proxyUrl) {
       if (src.kind !== "proxy") setSrc(proxyUrl, t, "proxy");
       else if (Math.abs(video.currentTime - t) > 0.6) video.currentTime = clamp(t, 0, (video.duration || 1e9) - 0.1);
@@ -158,6 +161,11 @@
       S.playT = rawNow();
     }
     else if (rawNow() != null && !video.paused && S.phase !== "export" && !(S.phase === "done" && S.view === "after")) S.playT = rawNow();
+    if (S.demoSafe && !video.paused && video.readyState >= 2) {
+      const r = rawNow();
+      if (r != null && !inSafe(r, S.demoSafe.raw)) showRaw(r);
+      else if (src.kind === "result" && !inSafe(video.currentTime, S.demoSafe.after)) video.currentTime = nextSafe(video.currentTime, S.demoSafe.after);
+    }
     drawTl(now);
     requestAnimationFrame(loop);
   }
@@ -166,6 +174,7 @@
   // ---------------------------------------------------------------- the drop screen: cursors wait around the drop box
   async function idle() {
     await sleep(300);
+    if (S.phase !== "drop") return;
     const r = $("drop").getBoundingClientRect();
     const spots = [[AG.watch, 0.12, 0.18], [AG.bad, 0.86, 0.3], [AG.asm, 0.18, 0.82], [AG.verify, 0.8, 0.86]];
     for (const [a, fx, fy] of spots) { sw.place(a, r.left + r.width * fx, r.top + r.height * fy + 80); sw.move(a, r.left + r.width * fx, r.top + r.height * fy, 900); }
@@ -206,7 +215,7 @@
     if (r.error) return fail(r.error);
     listenTo(r.id);
   }
-  function showWork() { $("drop").hidden = true; $("panel").hidden = false; sw.hide([AG.bad, AG.verify]); }
+  function showWork() { $("drop").hidden = true; $("panel").hidden = false; sw.hide([AG.watch, AG.bad, AG.verify]); }
 
   // ---------------------------------------------------------------- one event at a time, in order
   let chain = Promise.resolve();
@@ -422,6 +431,7 @@
   // ---------------------------------------------------------------- start
   setPhase("drop"); idle();
   fetch("/api/hello").then((r) => r.json()).then(async (h) => {
+    S.demoSafe = h.demoSafe || null;
     if (!h.preset) return;
     setPhase("load"); showWork();
     const r = await fetch("/api/start-preset", { method: "POST" }).then((x) => x.json());

@@ -48,7 +48,10 @@ export async function serve({ files, opts, newFolder, OUT_ROOT }) {
     if (req.method !== "GET" && req.headers.origin && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.origin)) return send(403, { error: "Not allowed" });
 
     try {
-      if (req.method === "GET" && url.pathname === "/api/hello") return send(200, { preset: preset ? preset.map((f) => path.basename(f)) : null, out: OUT_ROOT, platform: process.platform });
+      if (req.method === "GET" && url.pathname === "/api/hello") { // dev only (README recordings): moments of the raw take the preview may show, e.g. to skip a gesture. Not for users.
+        let demoSafe = null; try { if (process.env.EDITH_DEMO_SAFE) demoSafe = JSON.parse(fs.readFileSync(process.env.EDITH_DEMO_SAFE, "utf8")); } catch {}
+        return send(200, { preset: preset ? preset.map((f) => path.basename(f)) : null, out: OUT_ROOT, platform: process.platform, demoSafe });
+      }
       if (req.method === "POST" && url.pathname === "/api/start-preset") {
         if (!preset) return send(400, { error: "No clip was given on the command line." });
         const j = start(makeJob(preset, path.parse(preset[0]).name));
