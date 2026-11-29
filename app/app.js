@@ -407,6 +407,7 @@
     ev.preventDefault();
     const email = $("wlEmail").value.trim(), handle = $("wlHandle").value.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return $("wlEmail").focus();
+    if (!$("wlConsent").checked) return $("wlConsent").focus();
     $("wlBtn").disabled = true; $("wlBtn").textContent = "Adding you…";
     try { await joinWaitlist({ email, handle, source: "edith-lite" }); }
     catch { window.open(waitlistPage("edith-lite"), "_blank", "noopener"); }
@@ -416,7 +417,7 @@
   function waitlistPage(source) { const u = new URL(W.page || "https://easyaihenry.github.io/edith-lite/"); u.searchParams.set("source", source); return u.toString(); }
   async function joinWaitlist(d) {
     if (W.provider === "google-form" && W.action && W.fields) {
-      const f = new URLSearchParams(); f.set(W.fields.email, d.email); if (W.fields.handle) f.set(W.fields.handle, d.handle); if (W.fields.source) f.set(W.fields.source, d.source);
+      const f = new URLSearchParams(); f.set(W.fields.email, d.email); if (W.fields.consent) f.set(W.fields.consent, W.consentValue); if (W.fields.handle) f.set(W.fields.handle, d.handle); if (W.fields.source) f.set(W.fields.source, d.source);
       await fetch(W.action, { method: "POST", mode: "no-cors", body: f });
       return;
     }

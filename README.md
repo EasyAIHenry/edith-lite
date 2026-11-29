@@ -78,13 +78,20 @@ Every cursor you see on screen stands for a real step. Nothing is drawn that the
 | **export** runs along the timeline | Voice levelled to -14 LUFS, video rendered at your clip's own shape (up to 1080 on the short side) |
 | **verify** ticks the checks | Reads the finished file back: right length, voice level, no pause left over 0.4 s, no line said twice, and the whole cut transcribed again and compared with the plan word by word |
 
+## Where it falls short
+
+- It cuts by the words it hears. When you say a line again in quite different words, it can't always tell which take is better, so a repeat can stay in. The finished video is checked for lines said twice, and the check tells you when one is left. Run it with `--careful` if it cut something you wanted.
+- When a take stops halfway (you restart but never finish the new read), it keeps the first read.
+- English speech only, one speaker. Music under your voice makes pauses look like sound, so fewer of them get cut.
+- The full Edith fixes these with a connected Claude that reads the transcript and decides.
+
 ## What it does not do (the full Edith does)
 
 Captions, colour grading, music and sound effects, 9:16 reframing, B-roll, and changing anything afterwards with one click or by asking Claude. [Join the waitlist](https://easyaihenry.github.io/edith-lite/?source=readme).
 
 ## Privacy and safety
 
-- Your video and voice never leave your computer. The only thing sent anywhere is your email, and only if you type it into the waitlist form at the end.
+- Your video and voice never leave your computer. The only thing sent anywhere is your email, and only if you tick the box and send the waitlist form at the end. It goes to a Google Form run by Zero Context (Singapore), used only to tell you about Edith edit, with an unsubscribe link in every email.
 - The local page only opens from the link in your terminal (it carries a one-time key), so other websites can't use it.
 - No npm packages. The app is plain Node.js plus ffmpeg and whisper.cpp.
 

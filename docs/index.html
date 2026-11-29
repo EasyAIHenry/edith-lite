@@ -30,6 +30,8 @@ input { background: #0c0e10; border: 1px solid #333a42; color: #fff; padding: 12
 input:focus { border-color: var(--lime); box-shadow: 0 0 0 3px rgba(198,244,50,.15); }
 button { border: 0; cursor: pointer; background: var(--lime); color: var(--bg); font: 800 16px var(--ui); padding: 13px; border-radius: 10px; }
 button:disabled { opacity: .6; }
+.tick { display: flex; gap: 8px; align-items: center; font-size: 14px; color: #c9cdd3; cursor: pointer; } .tick input { width: 16px; height: 16px; accent-color: var(--lime); }
+.priv { color: var(--dim); font-size: 12px; }
 .done { display: none; } .done h3 { color: var(--lime); margin: 4px 0; }
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 10px 0 40px; }
 .step { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
@@ -56,7 +58,9 @@ footer { border-top: 1px solid var(--line); padding: 20px 0 40px; color: var(--d
         <form id="f">
           <input type="email" id="email" placeholder="Your email" required autocomplete="email">
           <input type="text" id="handle" placeholder="Instagram or TikTok @ (optional)" autocomplete="off">
+          <label class="tick"><input type="checkbox" id="consent" required> Yes, email me when Edith edit is ready</label>
           <button id="b" type="submit">Join the waitlist</button>
+          <small class="priv">Zero Context (Singapore) collects your email only to tell you about Edith edit. Every email has an unsubscribe link.</small>
         </form>
         <div class="done" id="done"><h3>You're on the list.</h3><p>Follow <a href="https://www.instagram.com/henrychua/" target="_blank" rel="noopener">@henrychua</a> for launch day. Meanwhile, Edith Lite is free below.</p></div>
       </div>
@@ -88,9 +92,9 @@ footer { border-top: 1px solid var(--line); padding: 20px 0 40px; color: var(--d
   document.getElementById("f").addEventListener("submit", async (e) => {
     e.preventDefault();
     const email = document.getElementById("email").value.trim(), handle = document.getElementById("handle").value.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !document.getElementById("consent").checked) return;
     const b = document.getElementById("b"); b.disabled = true; b.textContent = "Adding you…";
-    const body = new URLSearchParams({ "entry.1086029411": email, "entry.1923906631": handle, "entry.1007333672": source });
+    const body = new URLSearchParams({ "entry.1086029411": email, "entry.1603097560": "Yes, email me when Edith edit is ready", "entry.1923906631": handle, "entry.1007333672": source });
     try { await fetch(FORM, { method: "POST", mode: "no-cors", body }); done(); try { localStorage.setItem("edith-joined", "1"); } catch {} }
     catch { b.disabled = false; b.textContent = "Try again"; }
   });

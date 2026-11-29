@@ -695,7 +695,7 @@ export function buildLines(atoms, words) {
 // ---------------------------------------------------------------- the edit (kept segments)
 
 export const PACING = {
-  tight:   { keepPause: 0.30, lead: 0.07, tail: 0.11, endTail: 0.22 },   // Henry's reel pace
+  tight:   { keepPause: 0.30, lead: 0.07, tail: 0.11, endTail: 0.22 },   // a tight reel pace
   natural: { keepPause: 0.55, lead: 0.12, tail: 0.18, endTail: 0.35 },
 };
 

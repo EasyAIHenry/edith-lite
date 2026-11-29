@@ -99,6 +99,7 @@ button, input { font: inherit; }
 #wlForm input { background: #0c0e10; border: 1px solid #333a42; color: #fff; padding: 11px 12px; border-radius: 10px; outline: none; }
 #wlForm input:focus { border-color: var(--lime); box-shadow: 0 0 0 3px rgba(198,244,50,.15); }
 #wlForm small { color: var(--dim); font-size: 11px; }
+.tick { display: flex; gap: 8px; align-items: center; font-size: 13px; color: #c9cdd3; cursor: pointer; } .tick input { width: 16px; height: 16px; accent-color: var(--lime); }
 .wl-done h3 { margin: 6px 0; color: var(--lime); font-size: 20px; } .wl-done a { color: var(--lime); }
 
 /* timeline */
