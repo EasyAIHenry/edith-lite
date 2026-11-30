@@ -395,7 +395,7 @@
     $("rWhere").textContent = e.file;
     $("panel").hidden = true; $("result").hidden = false;
     await sleep(1400);
-    if (S.account) { $("wlForm").hidden = true; $("wlDone").hidden = false; $("wlDone").querySelector("h3").textContent = `You're on the Edith waitlist as ${S.account.email}.`; }
+    if (S.account) $("wlDone").querySelector("h3").textContent = `You're on the Edith updates list as ${S.account.email}.`;
     $("waitlist").hidden = false;
   }
   function showAfter() { video.style.filter = ""; setSrc(resultUrl, 0, "result"); S.view = "after"; }
@@ -409,30 +409,13 @@
   $("reveal").addEventListener("click", () => fetch(`/api/job/${S.job}/reveal`, { method: "POST" }));
   $("again").addEventListener("click", () => { location.hash = "new"; location.reload(); });
 
-  // ---------------------------------------------------------------- the waitlist
-  const W = CFG.waitlist || {};
+  // ---------------------------------------------------------------- the end card: the full Edith, free on GitHub
   $("igLink").href = CFG.instagram || "https://www.instagram.com/henrychua/";
-  $("wlForm").addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    const email = $("wlEmail").value.trim(), handle = $("wlHandle").value.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return $("wlEmail").focus();
-    if (!$("wlConsent").checked) return $("wlConsent").focus();
-    $("wlBtn").disabled = true; $("wlBtn").textContent = "Adding you…";
-    try { await joinWaitlist({ email, handle, source: "edith-lite" }); }
-    catch { window.open(waitlistPage("edith-lite"), "_blank", "noopener"); }
-    $("wlForm").hidden = true; $("wlDone").hidden = false;
-    try { localStorage.setItem("edith-joined", "1"); } catch {}
+  $("copyCmd").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("fullCmd").textContent); $("copyCmd").textContent = "Copied"; }
+    catch { const r = document.createRange(); r.selectNodeContents($("fullCmd")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $("copyCmd").textContent = "Press ⌘C"; }
+    setTimeout(() => ($("copyCmd").textContent = "Copy"), 2000);
   });
-  function waitlistPage(source) { const u = new URL(W.page || "https://easyaihenry.github.io/edith-lite/"); u.searchParams.set("source", source); return u.toString(); }
-  async function joinWaitlist(d) {
-    if (W.provider === "google-form" && W.action && W.fields) {
-      const f = new URLSearchParams(); f.set(W.fields.email, d.email); if (W.fields.consent) f.set(W.fields.consent, W.consentValue); if (W.fields.handle) f.set(W.fields.handle, d.handle); if (W.fields.source) f.set(W.fields.source, d.source);
-      await fetch(W.action, { method: "POST", mode: "no-cors", body: f });
-      return;
-    }
-    throw new Error("open the page instead");
-  }
-  try { if (localStorage.getItem("edith-joined") === "1") { $("wlForm").hidden = true; $("wlDone").hidden = false; } } catch {}
 
   // ---------------------------------------------------------------- messages
   function fail(msg) { const b = $("error"); b.textContent = msg; b.hidden = false; sw.hideAll(); }

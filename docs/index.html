@@ -6,7 +6,7 @@
 <title>Edith Lite</title>
 <meta name="description" content="Drop in your talking clip, get back the clean take. Free, offline, on your own computer.">
 <meta property="og:title" content="Edith Lite: your talking clip, cleaned up in one click">
-<meta property="og:description" content="Cuts dead air, long pauses and retakes. Free and offline. Join the Edith waitlist for the full app.">
+<meta property="og:description" content="Cuts dead air, long pauses and retakes. Free and offline. The full Edith edit is free too.">
 <meta property="og:image" content="https://easyaihenry.github.io/edith-lite/img/before-after.jpg">
 <link rel="icon" href="img/icon.svg">
 <style>
@@ -53,16 +53,16 @@ footer { border-top: 1px solid var(--line); padding: 20px 0 40px; color: var(--d
       <h1>Drop in your talking clip. Get back <em>the clean take.</em></h1>
       <p class="lead">Edith Lite cuts the dead air and long pauses, finds every line you said twice and keeps your last clean take. Free, offline, on your own computer.</p>
       <div class="card" id="join">
-        <h2>Join the Edith waitlist</h2>
-        <p>The full Edith also does captions, colour, music, 9:16 and B-roll. Early access goes out in the order you join.</p>
+        <h2>Get Edith updates</h2>
+        <p>New features, new videos, nothing else. Want captions, colour, music and 9:16 now? <a href="https://github.com/EasyAIHenry/edith-edit" target="_blank" rel="noopener noreferrer">The full Edith edit is free on GitHub.</a></p>
         <form id="f">
           <input type="email" id="email" placeholder="Your email" required autocomplete="email">
           <input type="text" id="handle" placeholder="Instagram or TikTok @ (optional)" autocomplete="off">
-          <label class="tick"><input type="checkbox" id="consent" required> Yes, email me when Edith edit is ready</label>
-          <button id="b" type="submit">Join the waitlist</button>
+          <label class="tick"><input type="checkbox" id="consent" required> Yes, email me Edith news and updates</label>
+          <button id="b" type="submit">Get updates</button>
           <small class="priv">Zero Context (Singapore) collects your email only to tell you about Edith edit. Every email has an unsubscribe link.</small>
         </form>
-        <div class="done" id="done"><h3>You're on the list.</h3><p>Follow <a href="https://www.instagram.com/henrychua/" target="_blank" rel="noopener">@henrychua</a> for launch day. Meanwhile, Edith Lite is free below.</p></div>
+        <div class="done" id="done"><h3>You're on the list.</h3><p>Follow <a href="https://www.instagram.com/henrychua/" target="_blank" rel="noopener">@henrychua</a> for new features. Edith Lite is free below.</p></div>
       </div>
     </div>
     <video class="gif" src="img/edith-lite.mp4" autoplay muted loop playsinline aria-label="Edith Lite cutting a real 10-minute take down to 49 seconds, with labelled cursors working on the timeline"></video>
@@ -78,6 +78,10 @@ footer { border-top: 1px solid var(--line); padding: 20px 0 40px; color: var(--d
     <div class="step"><div class="n">2</div><b>Make your free account, drop your clip in</b><span>Your account and projects stay in your own folder. One take or a few, MP4 or MOV, English speech. Nothing is uploaded.</span></div>
     <div class="step"><div class="n">3</div><b>Watch it edit</b><span>Each cursor is a real step: gaps found, retakes struck, gaps closed, checked. Your clean video is saved in Movies.</span></div>
   </section>
+
+  <section class="steps" style="grid-template-columns:1fr">
+    <div class="step"><div class="n">+</div><b>Want captions, colour, music and 9:16? The full Edith edit is free too</b><span>A bigger download (1.6 GB speech model). Paste into Terminal:</span><pre>curl -fsSL https://raw.githubusercontent.com/EasyAIHenry/edith-edit/main/install.sh | bash</pre><span><a href="https://github.com/EasyAIHenry/edith-edit" target="_blank" rel="noopener noreferrer">See it on GitHub</a></span></div>
+</section>
 
   <footer>
     <p style="margin:0 0 8px"><a href="https://docs.google.com/forms/d/e/1FAIpQLSc6_lyPbn2wdg3OAjFOLWwE6lWTj7NBO5eCTVzUlwRCR3BvLA/viewform" target="_blank" rel="noopener noreferrer">Send feedback</a> &nbsp;·&nbsp; <a href="https://github.com/EasyAIHenry/edith-lite/discussions/categories/ideas" target="_blank" rel="noopener noreferrer">Ideas board: see and vote on what others asked for</a></p>
@@ -95,7 +99,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 0 40px; color: var(--d
     const email = document.getElementById("email").value.trim(), handle = document.getElementById("handle").value.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !document.getElementById("consent").checked) return;
     const b = document.getElementById("b"); b.disabled = true; b.textContent = "Adding you…";
-    const body = new URLSearchParams({ "entry.1086029411": email, "entry.1603097560": "Yes, email me when Edith edit is ready", "entry.1923906631": handle, "entry.1007333672": source });
+    const body = new URLSearchParams({ "entry.1086029411": email, "entry.1603097560": "Yes, email me Edith news and updates", "entry.1923906631": handle, "entry.1007333672": source });
     try { await fetch(FORM, { method: "POST", mode: "no-cors", body }); done(); try { localStorage.setItem("edith-joined", "1"); } catch {} }
     catch { b.disabled = false; b.textContent = "Try again"; }
   });

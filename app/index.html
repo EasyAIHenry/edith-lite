@@ -36,9 +36,9 @@
           <input type="email" id="suEmail" placeholder="Your email" required autocomplete="email">
           <input type="text" id="suHandle" placeholder="Instagram or TikTok @ (optional)" autocomplete="off">
           <div class="folder"><div><span>Projects are saved in</span><b id="suFolder">…</b></div><button type="button" class="btn ghost" id="suPick">Change</button></div>
-          <label class="tick"><input type="checkbox" id="suConsent" required> Yes, email me when Edith edit is ready</label>
+          <label class="tick"><input type="checkbox" id="suConsent" required> Yes, email me Edith news and updates</label>
           <button class="btn big" type="submit" id="suBtn">Create my free account</button>
-          <small>Creating the account adds you to the Edith waitlist. Zero Context (Singapore) uses your email only to tell you about Edith edit. Every email has an unsubscribe link.</small>
+          <small>Creating the account adds you to the Edith updates list. Zero Context (Singapore) uses your email only to tell you about Edith edit. Every email has an unsubscribe link.</small>
           <div class="su-err" id="suErr" hidden></div>
         </form>
       </div>
@@ -66,21 +66,17 @@
       <div class="waitlist" id="waitlist" hidden>
         <div class="wl-glow"></div>
         <p class="eyebrow">Edith Lite did the boring part.</p>
-        <h2>The full Edith edits the rest.</h2>
+        <h2>The full Edith edits the rest, free.</h2>
         <ul class="perks">
           <li><b>Captions</b> word by word, in your style</li>
           <li><b>Colour</b>, music and sound effects</li>
           <li><b>9:16 reframe</b> and B-roll from your notes</li>
           <li><b>Change anything after</b> with one click, or by asking Claude</li>
         </ul>
-        <form id="wlForm">
-          <input type="email" id="wlEmail" placeholder="Your email" required autocomplete="email">
-          <input type="text" id="wlHandle" placeholder="Instagram or TikTok @ (optional)" autocomplete="off">
-          <label class="tick"><input type="checkbox" id="wlConsent" required> Yes, email me when Edith edit is ready</label>
-          <button class="btn big" type="submit" id="wlBtn">Join the Edith waitlist</button>
-          <small>Zero Context (Singapore) collects your email only to tell you about Edith edit. Every email has an unsubscribe link. Your email is the only thing Edith Lite ever sends anywhere, and only when you press this button.</small>
-        </form>
-        <div class="wl-done" id="wlDone" hidden><h3>You're on the list.</h3><p>Follow <a id="igLink" target="_blank" rel="noopener">@henrychua</a> for launch day and the build videos.</p><p class="fb"><a href="https://docs.google.com/forms/d/e/1FAIpQLSc6_lyPbn2wdg3OAjFOLWwE6lWTj7NBO5eCTVzUlwRCR3BvLA/viewform" target="_blank" rel="noopener noreferrer">Send feedback</a> · <a href="https://github.com/EasyAIHenry/edith-lite/discussions/categories/ideas" target="_blank" rel="noopener noreferrer">See and vote on ideas</a></p></div>
+        <p class="free">The full Edith edit is free too, on GitHub. One line in Terminal installs it:</p>
+        <div class="cmd"><code id="fullCmd">curl -fsSL https://raw.githubusercontent.com/EasyAIHenry/edith-edit/main/install.sh | bash</code><button type="button" class="btn ghost" id="copyCmd">Copy</button></div>
+        <p class="free-links"><a href="https://github.com/EasyAIHenry/edith-edit" target="_blank" rel="noopener noreferrer">See the full Edith on GitHub</a></p>
+        <div class="wl-done" id="wlDone"><h3>You're on the Edith updates list.</h3><p>Follow <a id="igLink" target="_blank" rel="noopener">@henrychua</a> for new features and the build videos.</p><p class="fb"><a href="https://docs.google.com/forms/d/e/1FAIpQLSc6_lyPbn2wdg3OAjFOLWwE6lWTj7NBO5eCTVzUlwRCR3BvLA/viewform" target="_blank" rel="noopener noreferrer">Send feedback</a> · <a href="https://github.com/EasyAIHenry/edith-lite/discussions/categories/ideas" target="_blank" rel="noopener noreferrer">See and vote on ideas</a></p></div>
       </div>
     </section>
   </main>

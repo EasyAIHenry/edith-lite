@@ -6,7 +6,7 @@ Edith Lite cuts the dead air and long pauses out of your talking-to-camera video
 
 ![Edith Lite editing a real 10-minute take](docs/img/edith-lite.gif)
 
-It's the free, cut-down version of **Edith**, the app I use to edit my reels. [Join the Edith waitlist](https://easyaihenry.github.io/edith-lite/?source=readme) for the full version.
+It's the quick, cut-down version of **Edith edit**, the app I use to edit my reels. Want captions, colour, music and 9:16 too? **The full Edith edit is free on GitHub:** [github.com/EasyAIHenry/edith-edit](https://github.com/EasyAIHenry/edith-edit).
 
 ## What it did to a real take
 
@@ -43,7 +43,7 @@ irm https://raw.githubusercontent.com/EasyAIHenry/edith-lite/main/install.ps1 | 
 edith-lite
 ```
 
-Your browser opens on a local page. The first time, you make a free account: your email, your Instagram or TikTok @ if you like, and the folder where your projects are saved. The account stays on your computer, and making it adds you to the Edith waitlist. Then drop one clip or a few takes in. You can also hand it the files straight away:
+Your browser opens on a local page. The first time, you make a free account: your email, your Instagram or TikTok @ if you like, and the folder where your projects are saved. The account stays on your computer, and making it adds you to the Edith updates list. Then drop one clip or a few takes in. You can also hand it the files straight away:
 
 ```bash
 edith-lite take1.mp4 take2.mov
@@ -86,9 +86,15 @@ Every cursor you see on screen stands for a real step. Nothing is drawn that the
 - iPhone HDR clips are converted to normal video with Apple's own tone mapping on a Mac. So far that is tested on a test clip, not yet on real iPhone HDR footage. On Windows, HDR clips are exported without conversion and can look washed out.
 - The full Edith fixes these with a connected Claude that reads the transcript and decides.
 
-## What it does not do (the full Edith does)
+## Want more? The full Edith edit is free too
 
-Captions, colour grading, music and sound effects, 9:16 reframing, B-roll, and changing anything afterwards with one click or by asking Claude. [Join the waitlist](https://easyaihenry.github.io/edith-lite/?source=readme).
+Captions word by word, colour, music and sound effects, 9:16 reframing, B-roll, and changing anything afterwards with one click or by asking Claude. It's a bigger download (its speech model is 1.6 GB). Install it with:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/EasyAIHenry/edith-edit/main/install.sh | bash
+```
+
+More at [github.com/EasyAIHenry/edith-edit](https://github.com/EasyAIHenry/edith-edit).
 
 ## Feedback and ideas
 
@@ -97,7 +103,7 @@ Something went wrong, or you want something added? [Tell us here](https://docs.g
 ## Privacy and safety
 
 - Your video and voice never leave your computer, and no one keeps your projects for you: they are in your own folder.
-- Your free account is a small file on your computer (`~/.edith-lite/account.json`). When you make it, your email and the @ you typed are sent once to the Edith waitlist, a Google Form run by Zero Context (Singapore), used only to tell you about Edith edit. Every email has an unsubscribe link. Nothing else is ever sent.
+- Your free account is a small file on your computer (`~/.edith-lite/account.json`). When you make it, your email and the @ you typed are sent once to the Edith updates list, a Google Form run by Zero Context (Singapore), used only to tell you about Edith edit. Every email has an unsubscribe link. Nothing else is ever sent.
 - The local page only opens from the link in your terminal (it carries a one-time key), so other websites can't use it.
 - No npm packages. The app is plain Node.js plus ffmpeg and whisper.cpp.
 

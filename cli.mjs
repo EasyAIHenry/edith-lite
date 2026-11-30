@@ -59,7 +59,7 @@ async function signUpInTerminal() {
   console.log("\n  Zero Context (Singapore) uses your email only to tell you about Edith edit. Every email has an unsubscribe link.");
   const yes = /^y/i.test((await rl.question(`  ${CONSENT}? (y/n) `)).trim());
   rl.close();
-  try { const a = await createAccount({ email, handle, consent: yes, folder: opts.out ? "" : outRoot() }, "cli"); console.log(`\n  Done. You're on the Edith waitlist as ${a.email}.\n`); }
+  try { const a = await createAccount({ email, handle, consent: yes, folder: opts.out ? "" : outRoot() }, "cli"); console.log(`\n  Done. You're on the Edith updates list as ${a.email}.\n`); }
   catch (e) { console.error("  " + e.message); process.exit(1); }
 }
 
@@ -71,7 +71,7 @@ if (opts.headless) {
     if (e.type === "step" && e.status !== "active") console.log(`${e.status === "done" ? "✓" : "✗"} ${e.label}${e.detail ? ` — ${e.detail}` : ""}`);
     else if (e.type === "check") console.log(`   ${e.ok ? "✓" : "!"} ${e.label}: ${e.detail}`);
     else if (e.type === "error") console.error("Stopped: " + e.message);
-    else if (e.type === "done") console.log(`\n${clock(e.raw)} → ${clock(e.edit)} (${clock(e.saved)} cut) in ${e.seconds} s\n${e.file}\n\nYou're on the Edith waitlist. The full Edith does captions, colour, music and 9:16 too.`);
+    else if (e.type === "done") console.log(`\n${clock(e.raw)} → ${clock(e.edit)} (${clock(e.saved)} cut) in ${e.seconds} s\n${e.file}\n\nWant captions, colour, music and 9:16 too? The full Edith edit is free: https://github.com/EasyAIHenry/edith-edit`);
   });
   process.on("SIGINT", () => { job.stop(); process.exit(130); });
   await job.run();
