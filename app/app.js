@@ -383,7 +383,7 @@
   }
 
   async function done(e) {
-    S.result = e; await sleep(500); sw.hideAll(); setPhase("done");
+    S.result = e; await sleep(500); sw.hideAll(); setPhase("done"); S.renderP = null;
     for (const id of Object.keys(STEP_LABELS)) { const el = stepEl(id); if (el && el.className !== "error") el.className = "done"; }
     resultUrl = `/api/job/${S.job}/file/result`;
     showAfter();
